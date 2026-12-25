@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	appkit "github.com/SORNISITH/app-kit"
 	authapi "github.com/SORNISITH/auth-api"
 	dbconnector "github.com/SORNISITH/db-connector"
 	"github.com/gin-gonic/gin"
@@ -45,7 +46,7 @@ func (a *app) home(c *gin.Context) {
 			a.fail(c, "list notes", err)
 			return
 		}
-		view["User"], view["Notes"], view["Admin"], view["Pay"] = user, notes, a.Perms.IsRoot(user.ID), a.pay != nil
+		view["User"], view["Notes"], view["Admin"], view["Pay"] = user, notes, a.Perms.IsRoot(user.ID), appkit.EnvOr("STRIPE_PRICE", "") != ""
 	}
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-store")

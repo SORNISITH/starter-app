@@ -22,7 +22,7 @@ type app struct {
 	theme string // "light" or "dark", for the pages outside auth-ui
 	files *fileapi.Module
 	users *userapi.Module
-	pay   *payapi.Module // nil without STRIPE_KEY
+	pay   *payapi.Module // nil without STRIPE_KEY and STRIPE_PRICE
 }
 
 // newApp [Private]: connects every module, settings come from .env.
@@ -65,11 +65,16 @@ func (a *app) connect(ctx context.Context) error {
 		return err
 	}
 
-	if price := appkit.EnvOr("STRIPE_PRICE", ""); price != "" {
+	// Also without STRIPE_PRICE: old subscriptions still end with their account.
+	if price := appkit.EnvOr("STRIPE_PRICE", ""); price != "" || payapi.StripeFromEnv().Check() == nil {
+		products := map[string]payapi.Product{}
+		if price != "" {
+			products["pro"] = payapi.Product{Price: price, Subscription: true, Title: "Pro", PriceText: appkit.EnvOr("STRIPE_PRICE_TEXT", ""), Features: []string{"Write here what people get"}}
+		}
 		a.pay = payapi.New(payapi.Config{
 			Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Provider: payapi.StripeFromEnv(), ReturnURL: a.URL + "/billing",
 			UI:       payui.New(payui.Config{Prefix: "/billing", Theme: a.theme, Scale: 1}),
-			Products: map[string]payapi.Product{"pro": {Price: price, Subscription: true, Title: "Pro", PriceText: appkit.EnvOr("STRIPE_PRICE_TEXT", ""), Features: []string{"Write here what people get"}}},
+			Products: products, DisableUI: price == "",
 		})
 		if err := a.pay.Init(); err != nil {
 			return err

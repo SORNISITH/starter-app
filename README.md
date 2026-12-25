@@ -23,7 +23,7 @@ go run .             # http://localhost:8080
 | `ALERT_EMAIL` | gets app errors | off |
 | `PHONE_LOGIN` / `HUMAN_CHECK` | `true` = login by phone number, free with `TELEGRAM_BOT_TOKEN` / task for the browser before sign-up | off / on when online |
 | `WHATSAPP_*` `TELEGRAM_GATEWAY_TOKEN` | paid codes for the phone login | off |
-| `STRIPE_KEY` `STRIPE_WEBHOOK_SECRET` `STRIPE_PRICE` `STRIPE_PRICE_TEXT` | payments | off |
+| `STRIPE_KEY` `STRIPE_WEBHOOK_SECRET` `STRIPE_PRICE` `STRIPE_PRICE_TEXT` | payments; without a price: no `/billing`, but a deleted account still ends its subscription | off |
 | `GOOGLE_*` `TELEGRAM_*` | login buttons | off |
 | `DATABASE_URL` | PostgreSQL or MySQL | SQLite in `DATA_DIR` |
 | `DATA_DIR` | database, uploads, backups | `./data` |

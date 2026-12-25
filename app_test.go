@@ -148,3 +148,12 @@ func TestPublicAddressNeedsEmail(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestPaymentsWithoutPrice(t *testing.T) {
+	t.Setenv("STRIPE_KEY", "sk_test_x")
+	t.Setenv("STRIPE_WEBHOOK_SECRET", "whsec_x")
+	t.Setenv("STRIPE_PRICE", "")
+	if a := testApp(t); a.pay == nil {
+		t.Error("a deleted user keeps an old subscription")
+	}
+}
