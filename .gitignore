@@ -4,3 +4,4 @@ vendor/
 *.db
 go.work*
 starter-app
+backups/
