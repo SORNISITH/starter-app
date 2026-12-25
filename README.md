@@ -92,3 +92,12 @@ docker compose start app
 - One server. For more servers use PostgreSQL and your own `fileapi.Store`.
 - Alerts come from the app itself: use an uptime service on `/healthz` to know when the server is down.
 - Write your own privacy and terms pages before you open the app.
+
+## License
+
+| Use | Allowed |
+| --- | --- |
+| Learning, testing, private projects, schools, charities | yes: [PolyForm Noncommercial 1.0.0](LICENSE) |
+| Selling it, or using it for a business | only with a paid license: open an issue at <https://github.com/SORNISITH/starter-app/issues> |
+
+- The modules from `github.com/SORNISITH` in `go.mod` keep their own license.
