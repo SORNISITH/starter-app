@@ -1,0 +1,6 @@
+.env
+data/
+vendor/
+*.db
+go.work*
+starter-app

@@ -1,0 +1,94 @@
+# starter-app: A Go app ready for your idea
+
+A small app with login, passkeys, email check, account page, roles, file uploads, background jobs, error alerts and payments already connected. Copy it, replace the notes example with your own feature, and put it online with one command.
+
+## Configuration
+
+```bash
+git clone https://github.com/SORNISITH/starter-app my-app && cd my-app
+rm -rf .git && git init
+cp .env.example .env # set SESSION_KEY, ADMIN_EMAILS, ADMIN_PASSWORD
+go run .             # http://localhost:8080
+```
+
+### Config
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `SESSION_KEY` | 32+ random characters | required |
+| `APP_NAME` | name on the pages and in emails | `My app` |
+| `ADMIN_EMAILS` / `ADMIN_PASSWORD` | first admin account | none |
+| `DOMAIN` | your domain, used by `compose.yml` | required online |
+| `SMTP_*` | email server | log only; required online |
+| `ALERT_EMAIL` | gets app errors | off |
+| `STRIPE_KEY` `STRIPE_WEBHOOK_SECRET` `STRIPE_PRICE` `STRIPE_PRICE_TEXT` | payments | off |
+| `GOOGLE_*` `TELEGRAM_*` | login buttons | off |
+| `DATABASE_URL` | PostgreSQL or MySQL | SQLite in `DATA_DIR` |
+| `DATA_DIR` | database, uploads, backups | `./data` |
+| `THEME` | login pages; `dark` makes every page dark | `light` |
+
+## Custom
+
+| File | Change |
+| --- | --- |
+| `notes.go` `home.html` | your own feature and pages |
+| `app.go` | modules and their settings, for example `fileui.Config{Style: "grid"}` |
+| `deleteUserData` in `app.go` | delete the data of your feature too |
+
+```go
+a.router.GET("/orders", a.auth.RequireAuth(), a.listOrders)                       // signed in
+a.router.POST("/products", a.perms.Require("products", "create"), a.addProduct)   // role
+a.router.GET("/report", a.auth.RequireAuth(), a.pay.Require("pro"), a.report)     // paid, needs STRIPE_PRICE
+```
+
+## Endpoints
+
+| Method | Path | Returns |
+| --- | --- | --- |
+| `GET` | `/` | home page |
+| `POST` | `/notes` `/notes/:id/delete` | example feature |
+| `GET` | `/login` `/register` `/confirm` `/forget` `/reset` `/account` | account pages |
+| `GET` | `/files` `/billing` | uploads; plans and payments |
+| `GET` | `/admin/roles` | users and roles, admin only |
+| `GET` `PUT` | `/api/users/me` | details of the user: name, phone, photo; own fields in `app.go` |
+| `GET` | `/api/users` | all users, owner only |
+| `*` | `/api/files` `/api/pay/*` | uploads, payments |
+| `GET` | `/healthz` | `200`, or `503` when the database is down |
+
+## Put it online
+
+- A server with Docker, ports 80 and 443 open.
+- A domain that points to the server.
+- `.env` with `DOMAIN`, `SESSION_KEY`, `SMTP_*`.
+
+```bash
+go mod vendor # the modules go into the image
+docker compose up -d --build # HTTPS certificate comes by itself
+docker compose logs -f app
+```
+
+## Backup
+
+- SQLite: a copy every 24 hours in `backups`, the newest 7 stay.
+- The copies are on the same server: download them, for example every week.
+- PostgreSQL or MySQL: use the backup of your database provider.
+
+```bash
+docker compose cp app:/data ./my-backup # database, backups and uploads
+```
+
+Restore a copy, change the file name in the second line:
+
+```bash
+docker compose stop app
+docker run --rm --volumes-from "$(docker compose ps -aq app)" alpine sh -c \
+  'cd /data && cp backups/app-20260101-000000.db app.db && rm -f app.db-wal app.db-shm && chown 65532:65532 app.db'
+docker compose start app
+```
+
+## Limits
+
+- Accounts from `ADMIN_EMAILS` cannot be deleted or change email in the account page.
+- One server. For more servers use PostgreSQL and your own `fileapi.Store`.
+- Alerts come from the app itself: use an uptime service on `/healthz` to know when the server is down.
+- Write your own privacy and terms pages before you open the app.
