@@ -21,6 +21,8 @@ go run .             # http://localhost:8080
 | `DOMAIN` | your domain, used by `compose.yml` | required online |
 | `SMTP_*` | email server | log only; required online |
 | `ALERT_EMAIL` | gets app errors | off |
+| `PHONE_LOGIN` / `HUMAN_CHECK` | `true` = login by phone number, free with `TELEGRAM_BOT_TOKEN` / task for the browser before sign-up | off / on when online |
+| `WHATSAPP_*` `TELEGRAM_GATEWAY_TOKEN` | paid codes for the phone login | off |
 | `STRIPE_KEY` `STRIPE_WEBHOOK_SECRET` `STRIPE_PRICE` `STRIPE_PRICE_TEXT` | payments | off |
 | `GOOGLE_*` `TELEGRAM_*` | login buttons | off |
 | `DATABASE_URL` | PostgreSQL or MySQL | SQLite in `DATA_DIR` |
@@ -36,9 +38,9 @@ go run .             # http://localhost:8080
 | `deleteUserData` in `app.go` | delete the data of your feature too |
 
 ```go
-a.router.GET("/orders", a.auth.RequireAuth(), a.listOrders)                       // signed in
-a.router.POST("/products", a.perms.Require("products", "create"), a.addProduct)   // role
-a.router.GET("/report", a.auth.RequireAuth(), a.pay.Require("pro"), a.report)     // paid, needs STRIPE_PRICE
+a.Router.GET("/orders", a.Auth.RequireAuth(), a.listOrders)                       // signed in
+a.Router.POST("/products", a.Perms.Require("products", "create"), a.addProduct)   // role
+a.Router.GET("/report", a.Auth.RequireAuth(), a.pay.Require("pro"), a.report)     // paid, needs STRIPE_PRICE
 ```
 
 ## Endpoints
@@ -88,6 +90,7 @@ docker compose start app
 
 ## Limits
 
+- Without the other modules next to this folder: `sed -i '/=> \.\.\//d' go.mod && go mod tidy`, then Go downloads the released versions.
 - Accounts from `ADMIN_EMAILS` cannot be deleted or change email in the account page.
 - One server. For more servers use PostgreSQL and your own `fileapi.Store`.
 - Alerts come from the app itself: use an uptime service on `/healthz` to know when the server is down.

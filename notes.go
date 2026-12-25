@@ -26,26 +26,26 @@ type note struct{ ID, Text string }
 
 // mountNotes [Private]: creates the table and mounts the home page.
 func (a *app) mountNotes(ctx context.Context) error {
-	_, err := a.db.DB.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS notes (id VARCHAR(40) PRIMARY KEY, owner_id VARCHAR(191) NOT NULL, text VARCHAR(1000) NOT NULL, created_at BIGINT NOT NULL)")
+	_, err := a.DB.DB.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS notes (id VARCHAR(40) PRIMARY KEY, owner_id VARCHAR(191) NOT NULL, text VARCHAR(1000) NOT NULL, created_at BIGINT NOT NULL)")
 	if err != nil {
 		return err
 	}
-	a.router.GET("/", a.home)
-	a.router.POST("/notes", a.auth.RequireAuth(), a.addNote)
-	a.router.POST("/notes/:id/delete", a.auth.RequireAuth(), a.deleteNote)
+	a.Router.GET("/", a.home)
+	a.Router.POST("/notes", a.Auth.RequireAuth(), a.addNote)
+	a.Router.POST("/notes/:id/delete", a.Auth.RequireAuth(), a.deleteNote)
 	return nil
 }
 
 // home [Route]: GET /
 func (a *app) home(c *gin.Context) {
-	view := gin.H{"App": a.name, "Theme": a.theme}
-	if user, ok := a.auth.CurrentUser(c); ok {
+	view := gin.H{"App": a.Name, "Theme": a.theme}
+	if user, ok := a.Auth.CurrentUser(c); ok {
 		notes, err := a.notes(c.Request.Context(), user.ID)
 		if err != nil {
 			a.fail(c, "list notes", err)
 			return
 		}
-		view["User"], view["Notes"], view["Admin"], view["Pay"] = user, notes, a.perms.IsRoot(user.ID), a.pay != nil
+		view["User"], view["Notes"], view["Admin"], view["Pay"] = user, notes, a.Perms.IsRoot(user.ID), a.pay != nil
 	}
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-store")
@@ -62,7 +62,7 @@ func (a *app) addNote(c *gin.Context) {
 		c.String(http.StatusBadRequest, "Write 1 to 1000 characters.")
 		return
 	}
-	_, err := a.db.DB.ExecContext(c.Request.Context(), a.sql("INSERT INTO notes (id, owner_id, text, created_at) VALUES (?, ?, ?, ?)"), rand.Text(), user.ID, text, time.Now().UnixMilli())
+	_, err := a.DB.DB.ExecContext(c.Request.Context(), a.sql("INSERT INTO notes (id, owner_id, text, created_at) VALUES (?, ?, ?, ?)"), rand.Text(), user.ID, text, time.Now().UnixMilli())
 	if err != nil {
 		a.fail(c, "save note", err)
 		return
@@ -73,7 +73,7 @@ func (a *app) addNote(c *gin.Context) {
 // deleteNote [Route]: POST /notes/:id/delete
 func (a *app) deleteNote(c *gin.Context) {
 	user, _ := authapi.CurrentUser(c)
-	if _, err := a.db.DB.ExecContext(c.Request.Context(), a.sql("DELETE FROM notes WHERE id = ? AND owner_id = ?"), c.Param("id"), user.ID); err != nil {
+	if _, err := a.DB.DB.ExecContext(c.Request.Context(), a.sql("DELETE FROM notes WHERE id = ? AND owner_id = ?"), c.Param("id"), user.ID); err != nil {
 		a.fail(c, "delete note", err)
 		return
 	}
@@ -82,7 +82,7 @@ func (a *app) deleteNote(c *gin.Context) {
 
 // notes [Private]: returns the newest 100 notes of a user.
 func (a *app) notes(ctx context.Context, ownerID string) ([]note, error) {
-	rows, err := a.db.DB.QueryContext(ctx, a.sql("SELECT id, text FROM notes WHERE owner_id = ? ORDER BY created_at DESC LIMIT 100"), ownerID)
+	rows, err := a.DB.DB.QueryContext(ctx, a.sql("SELECT id, text FROM notes WHERE owner_id = ? ORDER BY created_at DESC LIMIT 100"), ownerID)
 	if err != nil {
 		return nil, err
 	}
@@ -100,13 +100,13 @@ func (a *app) notes(ctx context.Context, ownerID string) ([]note, error) {
 
 // deleteNotes [Private]: deletes every note of a user.
 func (a *app) deleteNotes(ctx context.Context, ownerID string) error {
-	_, err := a.db.DB.ExecContext(ctx, a.sql("DELETE FROM notes WHERE owner_id = ?"), ownerID)
+	_, err := a.DB.DB.ExecContext(ctx, a.sql("DELETE FROM notes WHERE owner_id = ?"), ownerID)
 	return err
 }
 
 // sql [Private]: sets the placeholders of the database.
 func (a *app) sql(query string) string {
-	if a.db.Dialect != dbconnector.PostgreSQL {
+	if a.DB.Dialect != dbconnector.PostgreSQL {
 		return query
 	}
 	var out strings.Builder

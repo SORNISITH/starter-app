@@ -2,8 +2,6 @@ package main
 
 import (
 	"bytes"
-	"database/sql"
-	"errors"
 	"io"
 	"log/slog"
 	"mime/multipart"
@@ -14,9 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -32,7 +28,7 @@ func testApp(t *testing.T) *app {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { a.close(t.Context()) })
+	t.Cleanup(func() { a.Close(t.Context()) })
 	return a
 }
 
@@ -48,7 +44,7 @@ func (v *visitor) do(method, path, kind string, body io.Reader) *httptest.Respon
 		r.AddCookie(c)
 	}
 	w := httptest.NewRecorder()
-	v.a.router.ServeHTTP(w, r)
+	v.a.Router.ServeHTTP(w, r)
 	for _, c := range w.Result().Cookies() {
 		v.cookies[c.Name] = c
 	}
@@ -72,7 +68,7 @@ func TestVisitorStory(t *testing.T) {
 	if w := ann.post("/api/register", url.Values{"email": {"ann@example.com"}, "username": {"ann"}, "password": {"password1"}}); w.Code != 200 {
 		t.Fatal(w.Code, w.Body)
 	}
-	if err := a.auth.Close(t.Context()); err != nil {
+	if err := a.Auth.Close(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	link := regexp.MustCompile(`/confirm\?token=([\w-]+)`).FindStringSubmatch(logs.String())
@@ -120,14 +116,14 @@ func TestVisitorStory(t *testing.T) {
 		t.Fatal(w.Code, w.Body)
 	}
 	var left int
-	if err := a.db.DB.QueryRow("SELECT (SELECT COUNT(*) FROM notes) + (SELECT COUNT(*) FROM nz_files) + (SELECT COUNT(*) FROM nz_user_details WHERE phone <> '')").Scan(&left); err != nil || left != 0 {
+	if err := a.DB.DB.QueryRow("SELECT (SELECT COUNT(*) FROM notes) + (SELECT COUNT(*) FROM nz_files) + (SELECT COUNT(*) FROM nz_user_details WHERE phone <> '')").Scan(&left); err != nil || left != 0 {
 		t.Fatal("data left", left, err)
 	}
-	if files, _ := os.ReadDir(filepath.Join(a.dataDir, "uploads")); len(files) != 0 {
+	if files, _ := os.ReadDir(filepath.Join(a.DataDir, "uploads")); len(files) != 0 {
 		t.Fatal("uploads left")
 	}
 	eve := &visitor{a, map[string]*http.Cookie{}}
-	user, err := a.auth.AdminCreateUser(t.Context(), "eve@example.com", "eve", "password1")
+	user, err := a.Auth.AdminCreateUser(t.Context(), "eve@example.com", "eve", "password1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,62 +132,11 @@ func TestVisitorStory(t *testing.T) {
 	if w := bob.do("DELETE", "/api/perm/users/"+user.ID, "", nil); w.Code != 200 {
 		t.Fatal(w.Code, w.Body)
 	}
-	if err := a.db.DB.QueryRow("SELECT COUNT(*) FROM notes").Scan(&left); err != nil || left != 0 {
+	if err := a.DB.DB.QueryRow("SELECT COUNT(*) FROM notes").Scan(&left); err != nil || left != 0 {
 		t.Fatal("an admin deleted the user, data left", left, err)
 	}
 	if w := ann.do("GET", "/healthz", "", nil); w.Code != 200 {
 		t.Fatal(w.Code)
-	}
-}
-
-func TestBackupCanBeOpened(t *testing.T) {
-	a := testApp(t)
-	dir := filepath.Join(a.dataDir, "backups")
-	os.MkdirAll(dir, 0o700)
-	for _, day := range []string{"01", "02", "03", "04", "05", "06", "07", "08"} {
-		os.WriteFile(filepath.Join(dir, "app-202001"+day+"-000000.db"), nil, 0o600)
-	}
-	if err := a.backup(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	files, _ := filepath.Glob(filepath.Join(dir, "*"))
-	if len(files) != keepBackups || !strings.Contains(files[0], "20200103") {
-		t.Fatal(files)
-	}
-	db, err := sql.Open("sqlite", files[len(files)-1])
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	var email string
-	if err := db.QueryRow("SELECT email FROM auth_users").Scan(&email); err != nil || email != "root@example.com" {
-		t.Fatal(email, err)
-	}
-}
-
-func TestAlertsSendOneEmail(t *testing.T) {
-	var mu sync.Mutex
-	var sent []string
-	log := slog.New(newAlerts(slog.NewTextHandler(io.Discard, nil), nil))
-	state := log.Handler().(alerts).state
-	state.send = func(text string) error {
-		mu.Lock()
-		defer mu.Unlock()
-		sent = append(sent, text)
-		return errors.New("mail server down")
-	}
-	log.Info("fine")
-	for range 3 {
-		log.With("module", "x").Error("broken", "error", "disk full")
-	}
-	state.last = time.Now().Add(-alertPause)
-	log.Error("again")
-	time.Sleep(50 * time.Millisecond)
-	mu.Lock()
-	defer mu.Unlock()
-	all := strings.Join(sent, "")
-	if len(sent) != 2 || !strings.Contains(all, "disk full") || !strings.Contains(all, "last email: 2") {
-		t.Fatal(sent)
 	}
 }
 
