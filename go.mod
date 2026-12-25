@@ -3,19 +3,19 @@ module github.com/SORNISITH/starter-app
 go 1.27.5
 
 require (
-	github.com/SORNISITH/auth-api v0.2.0
-	github.com/SORNISITH/auth-perm v0.3.0
-	github.com/SORNISITH/auth-perm-ui v0.2.0
-	github.com/SORNISITH/auth-ui v0.2.0
+	github.com/SORNISITH/auth-api v0.3.1
+	github.com/SORNISITH/auth-perm v0.3.1
+	github.com/SORNISITH/auth-perm-ui v0.3.1
+	github.com/SORNISITH/auth-ui v0.3.1
 	github.com/SORNISITH/db-connector v0.1.1
-	github.com/SORNISITH/error-ui v0.1.0
-	github.com/SORNISITH/file-api v0.1.0
-	github.com/SORNISITH/file-ui v0.1.0
+	github.com/SORNISITH/error-ui v0.3.1
+	github.com/SORNISITH/file-api v0.3.2
+	github.com/SORNISITH/file-ui v0.2.1
 	github.com/SORNISITH/guard-api v0.2.0
 	github.com/SORNISITH/job-api v0.1.0
 	github.com/SORNISITH/mail-api v0.1.0
-	github.com/SORNISITH/pay-api v0.1.0
-	github.com/SORNISITH/pay-ui v0.1.0
+	github.com/SORNISITH/pay-api v0.2.1
+	github.com/SORNISITH/pay-ui v0.3.1
 	github.com/SORNISITH/user-api v0.1.0
 	github.com/gin-gonic/gin v1.12.0
 )
