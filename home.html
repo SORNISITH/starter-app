@@ -13,20 +13,20 @@ ul{padding:0}input[name=text]{flex:1;min-width:0}input,button{font:inherit;paddi
 </style>
 </head>
 <body>
-<header><b>{{.App}}</b>
-{{if .User}}{{if .Admin}}<a href="/admin/roles">Users</a>{{end}}<a href="/files">Files</a>{{if .Pay}}<a href="/billing">Plans</a>{{end}}<a href="/account">{{.User.Username}}</a>
-<form method="post" action="/api/logout"><button>Sign out</button></form>
-{{else}}<a href="/login">Sign in</a><a href="/register">Sign up</a>{{end}}
+<header part="navigation"><b part="nav-title">{{.App}}</b>
+{{if .User}}{{if .Admin}}<a part="nav-users" href="/admin/roles">Users</a>{{end}}<a part="nav-files" href="/files">Files</a>{{if .Pay}}<a part="nav-plans" href="/billing">Plans</a>{{end}}<a part="nav-account" href="/account">{{.User.Username}}</a>
+<form part="nav-sign-out" method="post" action="/api/logout"><button>Sign out</button></form>
+{{else}}<a part="nav-sign-in" href="/login">Sign in</a><a part="nav-sign-up" href="/register">Sign up</a>{{end}}
 </header>
 <main>
 {{if .User}}
-<h1>Your notes</h1>
-<form method="post" action="/notes"><input name="text" aria-label="New note" placeholder="New note" maxlength="1000" required><button>Add</button></form>
-<ul>{{range .Notes}}<li><span>{{.Text}}</span><form method="post" action="/notes/{{.ID}}/delete"><button aria-label="Delete note">Delete</button></form></li>{{else}}<li>No notes yet.</li>{{end}}</ul>
+<h1 part="title">Your notes</h1>
+<form part="new-note" method="post" action="/notes"><input name="text" aria-label="New note" placeholder="New note" maxlength="1000" required><button>Add</button></form>
+<ul part="notes">{{range .Notes}}<li><span>{{.Text}}</span><form method="post" action="/notes/{{.ID}}/delete"><button aria-label="Delete note">Delete</button></form></li>{{else}}<li>No notes yet.</li>{{end}}</ul>
 {{else}}
-<h1>{{.App}}</h1>
-<p>Say here in one sentence what your app does.</p>
-<p><a href="/register">Create an account</a></p>
+<h1 part="app-title">{{.App}}</h1>
+<p part="about">Say here in one sentence what your app does.</p>
+<p part="join"><a href="/register">Create an account</a></p>
 {{end}}
 </main>
 </body>
