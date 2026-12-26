@@ -3,7 +3,7 @@ module github.com/SORNISITH/starter-app
 go 1.27.5
 
 require (
-	github.com/SORNISITH/app-kit v0.6.0
+	github.com/SORNISITH/app-kit v0.6.1
 	github.com/SORNISITH/auth-api v0.5.0
 	github.com/SORNISITH/db-connector v0.2.0
 	github.com/SORNISITH/file-api v0.6.1
