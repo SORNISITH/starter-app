@@ -3,7 +3,7 @@ module github.com/SORNISITH/starter-app
 go 1.27.5
 
 require (
-	github.com/SORNISITH/app-kit v0.12.0
+	github.com/SORNISITH/app-kit v0.13.0
 	github.com/SORNISITH/auth-api v0.7.0
 	github.com/SORNISITH/db-table v0.5.0
 	github.com/SORNISITH/file-api v0.6.1
@@ -23,6 +23,7 @@ require (
 	github.com/SORNISITH/backup-api v0.3.1 // indirect
 	github.com/SORNISITH/component-ui v0.1.0 // indirect
 	github.com/SORNISITH/db-connector v0.2.0 // indirect
+	github.com/SORNISITH/dev-ui v0.1.0 // indirect
 	github.com/SORNISITH/error-ui v0.4.1 // indirect
 	github.com/SORNISITH/guard-api v0.4.0 // indirect
 	github.com/SORNISITH/job-api v0.1.0 // indirect
@@ -135,3 +136,5 @@ replace github.com/SORNISITH/backup-api => ../backup-api
 replace github.com/SORNISITH/settings-api => ../settings-api
 
 replace github.com/SORNISITH/kit => ../kit
+
+replace github.com/SORNISITH/dev-ui => ../dev-ui
