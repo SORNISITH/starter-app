@@ -18,7 +18,7 @@ go run .             # http://localhost:8080
 | --- | --- | --- |
 | `SESSION_KEY` | 32+ random characters | required |
 | `APP_NAME` | name on the pages and in emails | `My app` |
-| `TZ` | time of your country, for dates in emails and on invoices | `Asia/Phnom_Penh` |
+| `TZ` | time of your country, for dates in emails | `Asia/Phnom_Penh` |
 | `ADMIN_EMAILS` / `ADMIN_PASSWORD` | first admin account | none |
 | `DOMAIN` | your domain, used by `compose.yml` | required online |
 | `SMTP_*` | email server | log only; required online |
@@ -96,7 +96,6 @@ docker compose start app
 
 ## Limits
 
-- Without the other modules next to this folder: `sed -i '/=> \.\.\//d' go.mod && go mod tidy`, then Go downloads the released versions.
 - Accounts from `ADMIN_EMAILS` cannot be deleted or change email in the account page.
 - One server. For more servers use PostgreSQL and your own `fileapi.Store`.
 - Alerts come from the app itself: use an uptime service on `/healthz` to know when the server is down.
