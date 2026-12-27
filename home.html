@@ -14,7 +14,7 @@ ul{padding:0}input[name=text]{flex:1;min-width:0}input,button{font:inherit;paddi
 </head>
 <body>
 <header part="navigation"><b part="nav-title">{{.App}}</b>
-{{if .User}}{{if .Admin}}<a part="nav-users" href="/admin/roles">Users</a>{{end}}<a part="nav-files" href="/files">Files</a>{{if .Pay}}<a part="nav-plans" href="/billing">Plans</a>{{end}}<a part="nav-account" href="/account">{{.User.Username}}</a>
+{{if .User}}{{if .Admin}}<a part="nav-users" href="/admin/roles">Users</a>{{end}}<a part="nav-files" href="{{.FilesPage}}">Files</a>{{if .Pay}}<a part="nav-plans" href="{{.PayPage}}">Plans</a>{{end}}<a part="nav-account" href="/account">{{.User.Username}}</a>
 <form part="nav-sign-out" method="post" action="/api/logout"><button>Sign out</button></form>
 {{else}}<a part="nav-sign-in" href="/login">Sign in</a><a part="nav-sign-up" href="/register">Sign up</a>{{end}}
 </header>

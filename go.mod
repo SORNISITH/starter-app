@@ -10,6 +10,7 @@ require (
 	github.com/SORNISITH/file-ui v0.2.2
 	github.com/SORNISITH/pay-api v0.5.0
 	github.com/SORNISITH/pay-ui v0.3.2
+	github.com/SORNISITH/settings-api v0.1.0
 	github.com/SORNISITH/user-api v0.3.0
 	github.com/gin-gonic/gin v1.12.0
 )
@@ -125,3 +126,5 @@ replace github.com/SORNISITH/phone-api => ../phone-api
 replace github.com/SORNISITH/telegram-api => ../telegram-api
 
 replace github.com/SORNISITH/backup-api => ../backup-api
+
+replace github.com/SORNISITH/settings-api => ../settings-api

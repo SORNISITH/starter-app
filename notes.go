@@ -39,7 +39,7 @@ func (a *app) mountNotes(ctx context.Context) error {
 
 // home [Route]: GET /
 func (a *app) home(c *gin.Context) {
-	view := gin.H{"App": a.Name, "Theme": a.theme}
+	view := gin.H{"App": a.Name, "Theme": a.theme, "FilesPage": a.filesPage, "PayPage": a.payPage}
 	if user, ok := a.Auth.CurrentUser(c); ok {
 		notes, err := a.notes(c.Request.Context(), user.ID)
 		if err != nil {

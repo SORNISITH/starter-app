@@ -34,7 +34,8 @@ go run .             # http://localhost:8080
 | File | Change |
 | --- | --- |
 | `notes.go` `home.html` | your own feature and pages |
-| `app.go` | modules and their settings, for example `fileui.Config{Style: "grid"}` |
+| `app.config` | titles, addresses, limits of the modules: open http://localhost:8080/settings-dev, save, start the app again |
+| `app.go` | which modules, and what they are connected to |
 | `deleteUserData` in `app.go` | delete the data of your feature too |
 
 ```go

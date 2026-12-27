@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	appkit "github.com/SORNISITH/app-kit"
@@ -12,17 +14,22 @@ import (
 	fileui "github.com/SORNISITH/file-ui"
 	payapi "github.com/SORNISITH/pay-api"
 	payui "github.com/SORNISITH/pay-ui"
+	settingsapi "github.com/SORNISITH/settings-api"
 	userapi "github.com/SORNISITH/user-api"
 	"github.com/gin-gonic/gin"
 )
 
+//go:embed app.config
+var settingsFile []byte
+
 // app [Private]: the connected modules.
 type app struct {
 	*appkit.Kit
-	theme string // "light" or "dark", for the pages outside auth-ui
-	files *fileapi.Module
-	users *userapi.Module
-	pay   *payapi.Module // nil without STRIPE_KEY and STRIPE_PRICE
+	theme              string // "light" or "dark", for the pages outside auth-ui
+	filesPage, payPage string // addresses for the menu
+	files              *fileapi.Module
+	users              *userapi.Module
+	pay                *payapi.Module // nil without STRIPE_KEY and STRIPE_PRICE
 }
 
 // newApp [Private]: connects every module, settings come from .env.
@@ -55,12 +62,25 @@ func newApp() (*app, error) {
 // connect [Private]: starts the modules of this app and mounts their routes.
 func (a *app) connect(ctx context.Context) error {
 	db, dialect := a.DB.DB, string(a.DB.Dialect)
-	a.files = fileapi.New(fileapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Store: a.Store,
-		UI: fileui.New(fileui.Config{Prefix: "/files", Theme: a.theme, Scale: 1})})
+	// app.config and /settings-dev change every value below that is not a connection
+	settings := settingsapi.New(settingsapi.Config{Router: a.Router, Built: settingsFile, Dev: strings.HasPrefix(a.URL, "http://localhost")})
+	filesUI := fileui.Config{Prefix: "/files", Theme: a.theme, Scale: 1}
+	files := fileapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Store: a.Store}
+	users := userapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Admin: a.Perms.Require("users", "manage")}
+	payUI := payui.Config{Prefix: "/billing", Theme: a.theme, Scale: 1}
+	if err := errors.Join(settings.Read("file-ui", &filesUI), settings.Read("file-api", &files), settings.Read("user-api", &users), settings.Read("pay-ui", &payUI), settings.Init()); err != nil {
+		return err
+	}
+	if files.Prefix != "" {
+		return errors.New("app.config: the address of file-api also needs appkit.Config{Uploads} in app.go")
+	}
+	a.filesPage, a.payPage = filesUI.Prefix, payUI.Prefix
+	files.UI = fileui.New(filesUI)
+	a.files = fileapi.New(files)
 	if err := a.files.Init(); err != nil {
 		return err
 	}
-	a.users = userapi.New(userapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Admin: a.Perms.Require("users", "manage")})
+	a.users = userapi.New(users)
 	if err := a.users.Init(); err != nil {
 		return err
 	}
@@ -72,8 +92,8 @@ func (a *app) connect(ctx context.Context) error {
 			products["pro"] = payapi.Product{Price: price, Subscription: true, Title: "Pro", PriceText: appkit.EnvOr("STRIPE_PRICE_TEXT", ""), Features: []string{"Write here what people get"}}
 		}
 		a.pay = payapi.New(payapi.Config{
-			Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Provider: payapi.StripeFromEnv(), ReturnURL: a.URL + "/billing",
-			UI:       payui.New(payui.Config{Prefix: "/billing", Theme: a.theme, Scale: 1}),
+			Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Provider: payapi.StripeFromEnv(), ReturnURL: a.URL + payUI.Prefix,
+			UI:       payui.New(payUI),
 			Products: products, DisableUI: price == "",
 		})
 		if err := a.pay.Init(); err != nil {

@@ -157,3 +157,14 @@ func TestPaymentsWithoutPrice(t *testing.T) {
 		t.Error("a deleted user keeps an old subscription")
 	}
 }
+
+func TestSettingsPage(t *testing.T) {
+	a := testApp(t)
+	w := (&visitor{a, map[string]*http.Cookie{}}).do("GET", "/settings-dev", "", nil)
+	if w.Code != 403 { // the test does not come from this computer
+		t.Error(w.Code)
+	}
+	if a.filesPage != "/files" || a.payPage != "/billing" {
+		t.Error(a.filesPage, a.payPage)
+	}
+}
