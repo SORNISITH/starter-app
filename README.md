@@ -18,6 +18,7 @@ go run .             # http://localhost:8080
 | --- | --- | --- |
 | `SESSION_KEY` | 32+ random characters | required |
 | `APP_NAME` | name on the pages and in emails | `My app` |
+| `TZ` | time of your country, for dates in emails and on invoices | `Asia/Phnom_Penh` |
 | `ADMIN_EMAILS` / `ADMIN_PASSWORD` | first admin account | none |
 | `DOMAIN` | your domain, used by `compose.yml` | required online |
 | `SMTP_*` | email server | log only; required online |
