@@ -5,7 +5,6 @@ import (
 	_ "embed"
 	"errors"
 	"log/slog"
-	"strings"
 	"time"
 
 	appkit "github.com/SORNISITH/app-kit"
@@ -14,7 +13,6 @@ import (
 	fileui "github.com/SORNISITH/file-ui"
 	payapi "github.com/SORNISITH/pay-api"
 	payui "github.com/SORNISITH/pay-ui"
-	settingsapi "github.com/SORNISITH/settings-api"
 	userapi "github.com/SORNISITH/user-api"
 	"github.com/gin-gonic/gin"
 )
@@ -41,7 +39,7 @@ func newApp() (*app, error) {
 	}
 	var err error
 	if a.Kit, err = appkit.New(appkit.Config{
-		Name: "My app", OnDelete: a.deleteUserData,
+		Name: "My app", OnDelete: a.deleteUserData, Settings: settingsFile,
 		OnLogin: func(c *gin.Context, user authapi.User) {
 			// An empty row, so the owner sees every user in the list.
 			if err := a.users.Ensure(c.Request.Context(), user.ID); err != nil {
@@ -62,17 +60,17 @@ func newApp() (*app, error) {
 // connect [Private]: starts the modules of this app and mounts their routes.
 func (a *app) connect(ctx context.Context) error {
 	db, dialect := a.DB.DB, string(a.DB.Dialect)
-	// app.config and /settings-dev change every value below that is not a connection
-	settings := settingsapi.New(settingsapi.Config{Router: a.Router, Built: settingsFile, Dev: strings.HasPrefix(a.URL, "http://localhost")})
 	filesUI := fileui.Config{Prefix: "/files", Theme: a.theme, Scale: 1}
 	files := fileapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Store: a.Store}
 	users := userapi.Config{Router: a.Router, Auth: a.Auth, DB: db, Dialect: dialect, Admin: a.Perms.Require("users", "manage")}
 	payUI := payui.Config{Prefix: "/billing", Theme: a.theme, Scale: 1}
-	if err := errors.Join(settings.Read("file-ui", &filesUI), settings.Read("file-api", &files), settings.Read("user-api", &users), settings.Read("pay-ui", &payUI), settings.Init()); err != nil {
+	if err := errors.Join(
+		a.Settings.Read("file-ui", &filesUI),
+		a.Settings.Read("file-api", &files, "MaxSize", "MaxFiles", "Types"),
+		a.Settings.Read("user-api", &users, "Public"),
+		a.Settings.Read("pay-ui", &payUI),
+	); err != nil {
 		return err
-	}
-	if files.Prefix != "" {
-		return errors.New("app.config: the address of file-api also needs appkit.Config{Uploads} in app.go")
 	}
 	a.filesPage, a.payPage = filesUI.Prefix, payUI.Prefix
 	files.UI = fileui.New(filesUI)

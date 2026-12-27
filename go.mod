@@ -3,14 +3,13 @@ module github.com/SORNISITH/starter-app
 go 1.27.5
 
 require (
-	github.com/SORNISITH/app-kit v0.7.0
+	github.com/SORNISITH/app-kit v0.8.0
 	github.com/SORNISITH/auth-api v0.6.0
 	github.com/SORNISITH/db-connector v0.2.0
 	github.com/SORNISITH/file-api v0.6.1
 	github.com/SORNISITH/file-ui v0.2.2
 	github.com/SORNISITH/pay-api v0.5.0
 	github.com/SORNISITH/pay-ui v0.3.2
-	github.com/SORNISITH/settings-api v0.1.0
 	github.com/SORNISITH/user-api v0.3.0
 	github.com/gin-gonic/gin v1.12.0
 )
@@ -28,6 +27,7 @@ require (
 	github.com/SORNISITH/job-api v0.1.0 // indirect
 	github.com/SORNISITH/mail-api v0.3.0 // indirect
 	github.com/SORNISITH/phone-api v0.1.3 // indirect
+	github.com/SORNISITH/settings-api v0.2.0 // indirect
 	github.com/SORNISITH/telegram-api v0.1.1 // indirect
 	github.com/a-h/templ v0.3.1100 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.6.1 // indirect
