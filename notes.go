@@ -13,7 +13,7 @@ import (
 
 	appkit "github.com/SORNISITH/app-kit"
 	authapi "github.com/SORNISITH/auth-api"
-	dbconnector "github.com/SORNISITH/db-connector"
+	"github.com/SORNISITH/db-table"
 	"github.com/gin-gonic/gin"
 )
 
@@ -106,22 +106,7 @@ func (a *app) deleteNotes(ctx context.Context, ownerID string) error {
 }
 
 // sql [Private]: sets the placeholders of the database.
-func (a *app) sql(query string) string {
-	if a.DB.Dialect != dbconnector.PostgreSQL {
-		return query
-	}
-	var out strings.Builder
-	n := '0'
-	for _, r := range query {
-		if r == '?' {
-			n++
-			out.WriteString("$" + string(n))
-			continue
-		}
-		out.WriteRune(r)
-	}
-	return out.String()
-}
+func (a *app) sql(query string) string { return dbtable.SQL(string(a.DB.Dialect), query) }
 
 // fail [Private]: logs the error and answers 500.
 func (a *app) fail(c *gin.Context, action string, err error) {
