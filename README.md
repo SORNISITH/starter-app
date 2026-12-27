@@ -36,6 +36,7 @@ go run .             # http://localhost:8080
 | --- | --- |
 | `notes.go` `home.html` | your own feature and pages |
 | `app.config` | titles, addresses, limits of the modules: open http://localhost:8080/settings-dev, save, start the app again |
+| `go run . settings` | shows every setting for `app.config`, its value now and what it does |
 | `go run . check` | says what is wrong in `app.config` and missing in `.env` before you go online |
 | `app.go` | which modules, and what they are connected to |
 | `deleteUserData` in `app.go` | delete the data of your feature too |
