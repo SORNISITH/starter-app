@@ -72,7 +72,8 @@ docker compose logs -f app
 ## Backup
 
 - SQLite: a copy every 24 hours in `backups`, the newest 7 stay.
-- The copies are on the same server: download them, for example every week.
+- Without `BACKUP_S3_*` the copies are only on the same server: download them, for example every week.
+- Copy of the backups in another place: set `BACKUP_S3_*` and `BACKUP_PASSWORD` in `.env`. Read a copy: `openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSWORD -in x.db.gz.enc -out x.db.gz`.
 - PostgreSQL or MySQL: use the backup of your database provider.
 
 ```bash
