@@ -10,7 +10,7 @@ require (
 	github.com/SORNISITH/file-ui v0.2.2
 	github.com/SORNISITH/pay-api v0.5.1
 	github.com/SORNISITH/pay-ui v0.3.2
-	github.com/SORNISITH/user-api v0.3.0
+	github.com/SORNISITH/user-api v0.3.1
 	github.com/gin-gonic/gin v1.12.0
 )
 
@@ -92,49 +92,3 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 )
-
-replace github.com/SORNISITH/auth-api => ../auth-api
-
-replace github.com/SORNISITH/auth-ui => ../auth-ui
-
-replace github.com/SORNISITH/auth-perm => ../auth-perm
-
-replace github.com/SORNISITH/auth-perm-ui => ../auth-perm-ui
-
-replace github.com/SORNISITH/monitor-api => ../monitor-api
-
-replace github.com/SORNISITH/db-connector => ../db-connector
-
-replace github.com/SORNISITH/error-ui => ../error-ui
-
-replace github.com/SORNISITH/file-api => ../file-api
-
-replace github.com/SORNISITH/job-api => ../job-api
-
-replace github.com/SORNISITH/mail-api => ../mail-api
-
-replace github.com/SORNISITH/pay-api => ../pay-api
-
-replace github.com/SORNISITH/file-ui => ../file-ui
-
-replace github.com/SORNISITH/pay-ui => ../pay-ui
-
-replace github.com/SORNISITH/user-api => ../user-api
-
-replace github.com/SORNISITH/db-table => ../db-table
-
-replace github.com/SORNISITH/guard-api => ../guard-api
-
-replace github.com/SORNISITH/app-kit => ../app-kit
-
-replace github.com/SORNISITH/phone-api => ../phone-api
-
-replace github.com/SORNISITH/telegram-api => ../telegram-api
-
-replace github.com/SORNISITH/backup-api => ../backup-api
-
-replace github.com/SORNISITH/settings-api => ../settings-api
-
-replace github.com/SORNISITH/kit => ../kit
-
-replace github.com/SORNISITH/dev-ui => ../dev-ui

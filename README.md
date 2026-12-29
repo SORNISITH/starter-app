@@ -7,7 +7,6 @@ A small app with login, passkeys, email check, account page, roles, file uploads
 ```bash
 git clone https://github.com/SORNISITH/starter-app my-app && cd my-app
 rm -rf .git && git init
-grep -v '^replace ' go.mod > go.tmp && mv go.tmp go.mod && go mod tidy # download the modules
 cp .env.example .env # set SESSION_KEY, ADMIN_EMAILS, ADMIN_PASSWORD
 go run .             # http://localhost:8080
 ```
