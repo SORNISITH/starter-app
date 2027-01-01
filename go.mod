@@ -29,7 +29,7 @@ require (
 	github.com/SORNISITH/job-api v0.1.0 // indirect
 	github.com/SORNISITH/kit v0.2.0 // indirect
 	github.com/SORNISITH/mail-api v0.3.0 // indirect
-	github.com/SORNISITH/monitor-api v0.1.0 // indirect
+	github.com/SORNISITH/monitor-api v0.1.1 // indirect
 	github.com/SORNISITH/phone-api v0.1.4 // indirect
 	github.com/SORNISITH/settings-api v0.3.1 // indirect
 	github.com/SORNISITH/telegram-api v0.1.1 // indirect
