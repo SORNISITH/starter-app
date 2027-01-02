@@ -6,7 +6,7 @@ require (
 	github.com/SORNISITH/app-kit v0.16.0
 	github.com/SORNISITH/auth-api v0.7.2
 	github.com/SORNISITH/db-table v0.5.0
-	github.com/SORNISITH/file-api v0.7.0
+	github.com/SORNISITH/file-api v0.8.0
 	github.com/SORNISITH/file-ui v0.2.2
 	github.com/SORNISITH/pay-api v0.5.2
 	github.com/SORNISITH/pay-ui v0.3.2
